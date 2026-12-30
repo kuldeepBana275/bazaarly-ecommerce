@@ -1,6 +1,7 @@
-import { useState, useEffect} from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { FaStar } from 'react-icons/fa'
+import { useCart } from '../context/CartContext'
 
 const allProducts = [
   {
@@ -9,29 +10,28 @@ const allProducts = [
     category: 'Electronics',
     rating: 4,
     reviews: 21,
-    price: '₹2,490',
-    oldPrice: '₹3,490',
+    price: 2490,
+    oldPrice: 3490,
     img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&auto=format&fit=crop&q=60',
   },
-    {
+  {
     id: 2,
     title: "Women's Summer Tunic",
     category: 'Fashion',
     rating: 5,
     reviews: 20,
-    price: '₹2,430',
-    oldPrice: '₹3,490',
+    price: 2430,
+    oldPrice: 3490,
     img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&auto=format&fit=crop&q=60',
   },
-
   {
     id: 3,
-    title: 'Compact Desktop Cooler',
+    title: 'Mechanical Keyboard',
     category: 'Home',
     rating: 4,
     reviews: 20,
-    price: '₹2,700',
-    oldPrice: '',
+    price: 2700,
+    oldPrice: null,
     img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400&auto=format&fit=crop&q=60',
   },
   {
@@ -40,8 +40,8 @@ const allProducts = [
     category: 'Electronics',
     rating: 4,
     reviews: 34,
-    price: '₹3,400',
-    oldPrice: '₹4,100',
+    price: 3400,
+    oldPrice: 4100,
     img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&auto=format&fit=crop&q=60',
   },
   {
@@ -50,8 +50,8 @@ const allProducts = [
     category: 'Beauty',
     rating: 5,
     reviews: 45,
-    price: '₹890',
-    oldPrice: '₹1,199',
+    price: 890,
+    oldPrice: 1199,
     img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&auto=format&fit=crop&q=60',
   },
   {
@@ -60,11 +60,12 @@ const allProducts = [
     category: 'Monitors',
     rating: 4,
     reviews: 18,
-    price: '₹4,200',
-    oldPrice: '₹5,000',
+    price: 4200,
+    oldPrice: 5000,
     img: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=400&auto=format&fit=crop&q=60',
   },
 ]
+
 const bannerSlides = [
   {
     id: 1,
@@ -83,12 +84,13 @@ const bannerSlides = [
   },
 ]
 
-const Products = () => {const 
-    [slideIndex, setSlideIndex] = useState(0)
-    
-    useEffect(() => {
+const Products = () => {
+  const [slideIndex, setSlideIndex] = useState(0)
+  const { addToCart, searchQuery } = useCart()
+
+  useEffect(() => {
     const timer = setInterval(() => {
-    setSlideIndex((prev) =>
+      setSlideIndex((prev) =>
         prev === bannerSlides.length - 1 ? 0 : prev + 1
       )
     }, 3000)
@@ -96,12 +98,18 @@ const Products = () => {const
     return () => clearInterval(timer)
   }, [])
 
+  const filteredProducts = allProducts.filter((item) => {
+    const q = searchQuery.trim().toLowerCase()
+    return (
+      item.title.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q)
+    )
+  })
 
   return (
-    
     <main className="min-h-screen bg-[#eef2f6] py-8 px-4 md:px-10">
       <div className="max-w-5xl mx-auto space-y-6">
-                <section className="relative overflow-hidden rounded-lg bg-gradient-to-r from-[#174cc2] to-[#2563eb] text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <section className="relative overflow-hidden rounded-lg bg-gradient-to-r from-[#174cc2] to-[#2563eb] text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-3 max-w-md z-10 text-center md:text-left">
             <h2 className="text-2xl md:text-3xl font-bold leading-tight">
               {bannerSlides[slideIndex].title}
@@ -111,7 +119,7 @@ const Products = () => {const
                 to="/cart"
                 className="inline-block bg-white text-[#174cc2] hover:bg-blue-50 font-semibold text-sm px-5 py-2 rounded shadow transition"
               >
-                Shop Now
+                Go to Cart
               </Link>
             </div>
           </div>
@@ -149,73 +157,77 @@ const Products = () => {const
             All Products
           </h1>
           <span className="text-xs md:text-sm text-gray-500">
-            {allProducts.length} items available
+            {filteredProducts.length} items available
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {allProducts.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white rounded-md border border-gray-200 p-4 flex flex-col justify-between hover:shadow-md transition"
-            >
-              <div>
-                <div className="h-40 bg-[#f3f5f8] rounded flex items-center justify-center p-2 mb-3 overflow-hidden">
-                  <img
-                    src={item.img}
-                    alt={item.title}
-                            onError={(e) => {
-                            e.currentTarget.onerror = null
-                            e.currentTarget.src =
-                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&auto=format&fit=crop&q=60'
-        }}
-
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-
-                <span className="text-[11px] font-medium text-[#1d5fd6] bg-blue-50 px-2 py-0.5 rounded">
-                  {item.category}
-                </span>
-
-                <h2 className="text-sm font-semibold text-gray-800 mt-2 truncate">
-                  {item.title}
-                </h2>
-
-                <div className="flex items-center gap-1 mt-1 text-xs">
-                  <div className="flex text-amber-400">
-                    {[...Array(5)].map((_, idx) => (
-                      <FaStar
-                        key={idx}
-                        className={
-                          idx < item.rating ? 'text-amber-400' : 'text-gray-300'
-                        }
-                      />
-                    ))}
-                  </div>
-                  <span className="text-gray-500">({item.reviews})</span>
-                </div>
-
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-sm font-bold text-gray-900">
-                    {item.price}
-                  </span>
-                  {item.oldPrice && (
-                    <span className="text-xs text-gray-400 line-through">
-                      {item.oldPrice}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <Link
-                to="/cart"
-                className="mt-4 w-full text-center bg-[#1d5fd6] hover:bg-[#164bb0] text-white text-xs font-semibold py-2 rounded transition"
+          {filteredProducts.map((item) => {
+            const { id, title, category, rating, reviews, price, oldPrice, img } =
+              item
+            return (
+              <div
+                key={id}
+                className="bg-white rounded-md border border-gray-200 p-4 flex flex-col justify-between hover:shadow-md transition"
               >
-                Add to Cart
-              </Link>
-            </div>
-          ))}
+                <div>
+                  <div className="h-40 bg-[#f3f5f8] rounded flex items-center justify-center p-2 mb-3 overflow-hidden">
+                    <img
+                      src={img}
+                      alt={title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src =
+                          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&auto=format&fit=crop&q=60'
+                      }}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+
+                  <span className="text-[11px] font-medium text-[#1d5fd6] bg-blue-50 px-2 py-0.5 rounded">
+                    {category}
+                  </span>
+
+                  <h2 className="text-sm font-semibold text-gray-800 mt-2 truncate">
+                    {title}
+                  </h2>
+
+                  <div className="flex items-center gap-1 mt-1 text-xs">
+                    <div className="flex text-amber-400">
+                      {[...Array(5)].map((_, idx) => (
+                        <FaStar
+                          key={idx}
+                          className={
+                            idx < rating ? 'text-amber-400' : 'text-gray-300'
+                          }
+                        />
+                      ))}
+                    </div>
+                    <span className="text-gray-500">({reviews})</span>
+                  </div>
+
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="text-sm font-bold text-gray-900">
+                      ₹{price.toLocaleString('en-IN')}
+                    </span>
+                    {oldPrice && (
+                      <span className="text-xs text-gray-400 line-through">
+                        ₹{oldPrice.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => addToCart(item)}
+                  className="mt-4 w-full text-center bg-[#1d5fd6] hover:bg-[#164bb0] text-white text-xs font-semibold py-2 rounded transition cursor-pointer"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            )
+          })}
         </div>
       </div>
     </main>
