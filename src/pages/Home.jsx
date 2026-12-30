@@ -13,12 +13,12 @@ const bestsellerProducts = [
   },
   {
     id: 2,
-    title: "Women's Scecket",
+    title: "Women's Jacket",
     rating: 5,
     reviews: 20,
     price: '₹2,430',
     oldPrice: '₹3,490',
-    img: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=400&auto=format&fit=crop&q=60',
+    img: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&auto=format&fit=crop&q=60',
   },
   {
     id: 3,
